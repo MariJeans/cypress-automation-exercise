@@ -1,5 +1,7 @@
 # Cypress Automation Exercise — E2E Test Automation
 
+[![E2E Tests](https://github.com/MariJeans/cypress-automation-exercise/actions/workflows/cypress.yml/badge.svg)](https://github.com/MariJeans/cypress-automation-exercise/actions/workflows/cypress.yml)
+
 Personal practice project automating end-to-end (E2E) tests for [Automation Exercise](https://automationexercise.com/), a demo e-commerce site built specifically for practicing test automation. The site publishes an [official regression suite](https://automationexercise.com/test_cases) of 26 test cases, which this project automates in full. Built with Cypress and JavaScript, with a planned migration to Playwright as a later phase.
 
 **Progress: 26 / 26 official test cases automated (TC01–TC26) — 27 tests, all passing.**
@@ -93,6 +95,18 @@ Run a single spec:
 npx cypress run --spec cypress/e2e/checkout/Checkout.cy.js
 ```
 
+## Continuous Integration
+
+The suite runs on GitHub Actions ([`.github/workflows/cypress.yml`](.github/workflows/cypress.yml)):
+
+- **When:** on every push and pull request to `main`, on weekday mornings (the site is external and can change without any change in this repo), and manually from the Actions tab.
+- **How:** `cypress-io/github-action` installs dependencies with `npm ci` (cached) and runs the full suite headless in Electron.
+- **Credentials:** the permanent test account comes from the repository secrets `TEST_USER_EMAIL` and `TEST_USER_PASSWORD`, passed to Cypress as `CYPRESS_*` environment variables.
+- **Flakiness:** in `cypress run` each failed test gets 1 retry, since the site is public and sometimes slow. A test that only passes on retry is reported as flaky rather than hidden.
+- **Debugging:** screenshots of failed tests are uploaded as a build artifact (kept 7 days).
+
+To set it up in a fork, add the two secrets under **Settings → Secrets and variables → Actions**.
+
 > **Running from the VS Code integrated terminal:** if Cypress fails with `bad option: --smoke-test`, the `ELECTRON_RUN_AS_NODE` variable set by VS Code is interfering. Unset it first (`Remove-Item Env:ELECTRON_RUN_AS_NODE` in PowerShell, `unset ELECTRON_RUN_AS_NODE` in bash).
 
 ## Structure
@@ -121,7 +135,8 @@ cypress/
   support/
     commands.js                   # custom commands: auth, navigation, cart, checkout
     e2e.js
-cypress.config.js                 # baseUrl, timeouts, blocked ad hosts
+.github/workflows/cypress.yml     # CI: GitHub Actions
+cypress.config.js                 # baseUrl, timeouts, retries, blocked ad hosts
 cypress.env.json                  # gitignored — local credentials, not committed
 ```
 
@@ -132,6 +147,6 @@ cypress.env.json                  # gitignored — local credentials, not commit
 - [x] Remaining official test cases (TC15–TC26)
 - [x] Custom commands for repeated flows (signup, login, add to cart, checkout)
 - [ ] Line-by-line review of the AI-written code
-- [ ] CI with GitHub Actions
+- [x] CI with GitHub Actions
 - [ ] Refactor to Page Object Model
 - [ ] Migrate to Playwright

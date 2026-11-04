@@ -1,0 +1,48 @@
+name: E2E Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  # Corrida diaria: el sitio es externo y puede cambiar sin que cambie este repo
+  schedule:
+    - cron: '0 9 * * 1-5' # 06:00 Argentina (09:00 UTC), lunes a viernes
+  workflow_dispatch:
+
+# Si llega un push nuevo a la misma rama, cancela la corrida anterior
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cypress-run:
+    name: Cypress (Electron)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Instala dependencias (npm ci, con caché) y corre la suite completa
+      - name: Run Cypress tests
+        uses: cypress-io/github-action@v7
+        env:
+          # Cypress toma las variables con prefijo CYPRESS_ como env de los tests
+          CYPRESS_TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL }}
+          CYPRESS_TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
+
+      - name: Upload screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cypress-screenshots
+          path: cypress/screenshots
+          if-no-files-found: ignore
+          retention-days: 7
