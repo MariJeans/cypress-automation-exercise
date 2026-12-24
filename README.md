@@ -58,8 +58,6 @@ This is where I practice and reinforce automation skills with Cypress, using AI 
 - **TC01–TC16** were originally written by me.
 - **TC17–TC26**, the shared custom commands, and a later refactor of the whole suite to use those commands and follow the official test case names were done with Claude Code, building on the conventions I set in the earlier tests.
 
-All 27 tests pass, but my line-by-line review of the AI-written code is still pending.
-
 It's a learning project, not a client deliverable, but it reflects the same attention to clear, stable, secure test code that I aim to apply professionally.
 
 ## Tech stack
@@ -146,7 +144,6 @@ cypress.env.json                  # gitignored — local credentials, not commit
 - [x] Contact form, Products, Newsletter, Cart and first Checkout flow (TC06–TC14)
 - [x] Remaining official test cases (TC15–TC26)
 - [x] Custom commands for repeated flows (signup, login, add to cart, checkout)
-- [ ] Line-by-line review of the AI-written code
 - [x] CI with GitHub Actions
 - [ ] Refactor to Page Object Model
 - [ ] Migrate to Playwright
